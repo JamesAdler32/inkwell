@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getToken, getUser } from "../lib/auth";
+import { getToken, signOut } from "../lib/auth";
 
 const STATES = { IDLE: "idle", EDITING: "editing", PUBLISHING: "publishing" };
 
@@ -22,10 +22,16 @@ export function PostEditor() {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${getToken()}`,
                 },
-                // authorId added here: without it every publish attempt fails
-                // server-side (see the auth.js note above).
-                body: JSON.stringify({ title, body, authorId: getUser()?.id }),
+                // The server takes the author from the token, not from the body.
+                body: JSON.stringify({ title, body }),
             });
+
+            if (response.status === 401) {
+                // Token expired or invalid: end the session and ask for a login.
+                signOut();
+                navigate("/login");
+                return;
+            }
 
             if (!response.ok) {
                 const { error } = await response.json();
@@ -49,8 +55,8 @@ export function PostEditor() {
             <form
                 className="space-y-4"
                 onSubmit={(e) => {
-                    e.preventDefault(); handlePublish
-                        ();
+                    e.preventDefault();
+                    handlePublish();
                 }}
             >
                 <div>

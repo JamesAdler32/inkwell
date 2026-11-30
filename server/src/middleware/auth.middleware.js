@@ -17,7 +17,7 @@ export function requireAuth(req, res, next) {
     }
     try {
         const payload = TokenService.verifyAccessToken(token);
-        req.user = { id: payload.sub, email: payload.email };
+        req.user = { id: payload.sub };
         next();
     } catch {
         return res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Invalid or expired token." } });
