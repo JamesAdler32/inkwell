@@ -49,6 +49,12 @@ test("full flow: register, publish, and browse (US-01, US-03, US-04 validation)"
     expect(feedRes.status).toBe(200);
     expect(feedRes.body.posts).toHaveLength(1);
     expect(feedRes.body.posts[0].title).toBe("Hello, Inkwell");
+    expect(feedRes.body.posts[0].author).toEqual({
+        id: user.id,
+        displayName: "Alice",
+    });
+    expect(feedRes.body.posts[0].author).not.toHaveProperty("email");
+    expect(feedRes.body.posts[0].author).not.toHaveProperty("passwordHash");
 });
 
 test("registering with a duplicate email fails end to end (US-01 extension 3a, validated)", async () => {

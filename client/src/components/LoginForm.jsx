@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { saveToken, saveUser } from "../lib/auth";
+import { signIn } from "../lib/auth";
 
 const STATES = { IDLE: "idle", EDITING: "editing", SUBMITTING: "submitting" };
 
@@ -30,8 +30,7 @@ export function LoginForm() {
             }
 
             const { accessToken, user } = await response.json();
-            saveToken(accessToken);
-            saveUser(user);
+            signIn(accessToken, user);
             navigate("/");
         } catch {
             setErrorMessage("Something went wrong. Please try again.");

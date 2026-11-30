@@ -32,8 +32,7 @@ Already created this container once? Use `docker start inkwell-postgres` instead
 ```
 cd server
 npm install
-cp .env.example .env # DATABASE_URL="postgresql://inkwell:i
-nkwell@localhost:5432/inkwell_dev"
+cp .env.example .env # DATABASE_URL="postgresql://inkwell:inkwell@localhost:5432/inkwell_dev"
 npx prisma migrate deploy
 npm run dev
 # → Inkwell API listening on port 4000

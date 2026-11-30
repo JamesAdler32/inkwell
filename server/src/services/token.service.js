@@ -12,7 +12,9 @@ const REFRESH_TOKEN_TTL = "7d";
 
 export const TokenService = {
     issueTokens(user) {
-        const payload = { sub: user.id, email: user.email };
+        // Only the id goes in the token. Tokens are readable by anyone who
+        // holds them (the payload is base64, not encrypted), so no email.
+        const payload = { sub: user.id };
         
         const accessToken = jwt.sign(payload, ACCESS_TOKEN_SECRET, {
             expiresIn: ACCESS_TOKEN_TTL,

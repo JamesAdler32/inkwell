@@ -7,6 +7,7 @@ import { UserRepository } from "../repositories/user.repository.js";
 import { assertNonEmpty, ValidationError } from "../utils/validation.js";
 import { TokenService } from "./token.service.js";
 import { logger } from "../lib/logger.js";
+import { toPublicUser } from "../dto/user.dto.js";
 
 class EmailAlreadyRegisteredError extends Error { }
 class WeakPasswordError extends Error { }
@@ -38,17 +39,25 @@ export const AuthService = {
         try {
             user = await UserRepository.create({ email, displayName, passwordHash });
         } catch (err) {
-            // Defense in depth (Lecture 4): the DB's @unique
-            // constraint may reject a race-condition duplicate that slipped
-            // past the check above.
-            throw new EmailAlreadyRegisteredError();
+            // Defense in depth (Lecture 4): the DB's @unique constraint may
+            // reject a race-condition duplicate that slipped past the check
+            // above. Only that case (Prisma P2002) means "email taken". Any
+            // other failure is a real error and must not be reported as one.
+            if (err?.code === "P2002") {
+                throw new EmailAlreadyRegisteredError();
+            }
+            throw err;
         }
 
+        // Tokens need the full row (the JWT carries the email); the response does not.
         const tokens = TokenService.issueTokens(user);
-        return { user, ...tokens };
+        return { user: toPublicUser(user), ...tokens };
     },
 
     async login({ email, password }) {
+        assertNonEmpty(email, "email", "MISSING_EMAIL");
+        assertNonEmpty(password, "password", "MISSING_PASSWORD");
+
         const user = await UserRepository.findByEmail(email);
 
         if (!user) {
@@ -66,7 +75,7 @@ export const AuthService = {
         }
 
         const tokens = TokenService.issueTokens(user);
-        return { user, ...tokens };
+        return { user: toPublicUser(user), ...tokens };
     },
 };
 
